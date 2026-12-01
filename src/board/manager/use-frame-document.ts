@@ -1,13 +1,32 @@
 import { useEffect, useRef } from "react";
+import { OVERLAY_ATTRIBUTE } from "../../constants.ts";
 import type { ElementEdit } from "../board-schema.ts";
 import { upsertElementEdit } from "../board-state.ts";
 import {
   applyEdits,
   attachElementEditor,
   type ElementTarget,
-  findStoryRoot,
 } from "./element-editor.ts";
 import { updateActiveBoard } from "./store.ts";
+
+const OVERLAY_SELECTOR = `[${OVERLAY_ATTRIBUTE}]`;
+
+const isOverlayNode = (node: Node): boolean =>
+  node.nodeType === Node.ELEMENT_NODE &&
+  (node as Element).closest(OVERLAY_SELECTOR) !== null;
+
+// The addon's own overlays (the pins drawn by applyEdits) must not re-trigger it, or it would loop.
+const isOverlayMutation = (mutation: MutationRecord): boolean => {
+  const target =
+    mutation.target.nodeType === Node.ELEMENT_NODE
+      ? (mutation.target as Element)
+      : mutation.target.parentElement;
+  if (target?.closest(OVERLAY_SELECTOR)) {
+    return true;
+  }
+  const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
+  return nodes.length > 0 && nodes.every(isOverlayNode);
+};
 
 export const useAppliedEdits = (
   doc: Document | null,
@@ -27,8 +46,13 @@ export const useAppliedEdits = (
     };
     run();
     // The story renders asynchronously after the iframe loads, so re-apply on every render.
-    const observer = new MutationObserver(run);
-    observer.observe(findStoryRoot(doc), {
+    // Observe `body` rather than the story root, so a dialog opened in a portal is followed too.
+    const observer = new MutationObserver((mutations) => {
+      if (!mutations.every(isOverlayMutation)) {
+        run();
+      }
+    });
+    observer.observe(doc.body, {
       characterData: true,
       childList: true,
       subtree: true,
