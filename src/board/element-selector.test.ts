@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   buildSelector,
   describeElement,
+  findTargetRoot,
   pickTarget,
 } from "./element-selector.ts";
 
@@ -59,6 +60,11 @@ describe("describeElement", () => {
     ],
     ["returns only the role without a name", "<ul></ul>", "list"],
     [
+      "uses the role of the input type",
+      "<input type='checkbox' aria-label='Notify'>",
+      'checkbox "Notify"',
+    ],
+    [
       "truncates long text",
       `<p>${"a".repeat(50)}</p>`,
       `p "${"a".repeat(40)}…"`,
@@ -110,11 +116,84 @@ describe("pickTarget", () => {
     );
   });
 
+  it.each([
+    ["a container role", "<div role='dialog'><h2 class='hit'>Settings</h2></div>"],
+    [
+      "a tabindex of -1",
+      "<div tabindex='-1'><h2 class='hit'>Settings</h2></div>",
+    ],
+  ])("does not climb to an ancestor with %s", (_, html) => {
+    const root = render(html);
+
+    expect(pickTarget(find(root, ".hit"), root, { parent: false })).toBe(
+      find(root, ".hit"),
+    );
+  });
+
   it("never picks the story root itself", () => {
     const root = render("<span class='hit'>x</span>");
 
     expect(
       pickTarget(find(root, ".hit"), root, { parent: true }),
     ).toBeUndefined();
+  });
+});
+
+describe("findTargetRoot", () => {
+  const renderWithPortal = (portal: string): HTMLElement => {
+    document.body.innerHTML = `<div class="sb-wrapper"><p class="loading">Loading</p></div><div id="storybook-root"><button class="in-story">Open</button></div>${portal}`;
+    const root = document.getElementById("storybook-root");
+    if (!root) {
+      throw new Error("root not rendered");
+    }
+    return root;
+  };
+  const find = (selector: string): Element => {
+    const element = document.querySelector(selector);
+    if (!element) {
+      throw new Error(`${selector} not rendered`);
+    }
+    return element;
+  };
+
+  it("returns the story root for an element in the story", () => {
+    const root = renderWithPortal("");
+
+    expect(findTargetRoot(find(".in-story"), root)).toBe(root);
+  });
+
+  it("returns body for an element in a portal on body, such as an open dialog", () => {
+    const root = renderWithPortal(
+      "<div><div role='dialog'><h2 class='title'>Settings</h2></div></div>",
+    );
+
+    expect(findTargetRoot(find(".title"), root)).toBe(document.body);
+  });
+
+  it.each([
+    ["Storybook's own UI", ".loading"],
+    ["the addon's overlay", ".pin"],
+    ["body itself", "body"],
+  ])("returns nothing for %s", (_, selector) => {
+    const root = renderWithPortal(
+      "<div data-canvas-comments-overlay='true'><span class='pin'>1</span></div>",
+    );
+
+    expect(findTargetRoot(find(selector), root)).toBeUndefined();
+  });
+
+  it("builds a selector from body that finds the element in the portal", () => {
+    const root = renderWithPortal(
+      "<div><div role='dialog'><input type='checkbox' class='check'></div></div>",
+    );
+    const element = find(".check");
+    const scope = findTargetRoot(element, root);
+    if (!scope) {
+      throw new Error("no root");
+    }
+    const target = pickTarget(element, scope, { parent: false });
+
+    expect(target).toBe(element);
+    expect(document.querySelector(buildSelector(element, scope))).toBe(element);
   });
 });

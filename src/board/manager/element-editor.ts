@@ -4,10 +4,15 @@ import { ELEMENT_ACCENT, REMOVE_ACCENT } from "../constants.ts";
 import {
   buildSelector,
   describeElement,
+  findTargetRoot,
   pickTarget,
 } from "../element-selector.ts";
 
 const LAYER_ID = "canvas-comments-board-layer";
+// The addon's elements on `body` get their own tag names, so adding or removing them does not shift
+// the `div:nth-of-type(n)` of a portal (a dialog rendered on `body`) in a selector.
+const LAYER_TAG = "canvas-comments-layer";
+const HIGHLIGHT_TAG = "canvas-comments-highlight";
 const APPLIED_ATTR = "data-canvas-comments-board-edit";
 const DRAG_THRESHOLD_PX = 3;
 
@@ -27,7 +32,7 @@ const ensureLayer = (doc: Document): HTMLElement => {
   if (existing) {
     return existing;
   }
-  const layer = doc.createElement("div");
+  const layer = doc.createElement(LAYER_TAG);
   layer.id = LAYER_ID;
   // Canvas comments ignore addon-owned DOM, so the board overlay never becomes a comment target.
   layer.setAttribute(OVERLAY_ATTRIBUTE, "true");
@@ -146,7 +151,7 @@ export const attachElementEditor = (
   callbacks: EditorCallbacks,
 ): (() => void) => {
   const root = findStoryRoot(doc);
-  const highlight = doc.createElement("div");
+  const highlight = doc.createElement(HIGHLIGHT_TAG);
   highlight.setAttribute(OVERLAY_ATTRIBUTE, "true");
   Object.assign(highlight.style, {
     background: "rgba(168, 85, 247, 0.12)",
@@ -163,13 +168,17 @@ export const attachElementEditor = (
     if (!raw || !("closest" in (raw as object))) {
       return undefined;
     }
-    const picked = pickTarget(raw as Element, root, { parent: event.altKey });
+    const element = raw as Element;
+    const scope = findTargetRoot(element, root);
+    const picked = scope
+      ? pickTarget(element, scope, { parent: event.altKey })
+      : undefined;
     return picked && isStyled(picked) ? picked : undefined;
   };
 
   const toTarget = (element: Element): ElementTarget => ({
     label: describeElement(element),
-    selector: buildSelector(element, root),
+    selector: buildSelector(element, findTargetRoot(element, root) ?? root),
   });
 
   const showHighlight = (element: Element | undefined) => {

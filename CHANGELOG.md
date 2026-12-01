@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Let Element mode and component drops on the board target elements in an open dialog, popover or menu.
+  Libraries such as Chakra UI render these into a portal on `body`, outside `#storybook-root`, so pressing an element in a Dialog made no instruction, and a component dropped on one recorded only its position, without `over <role> "<name>"`.
+  Elements in a portal now get a selector that starts from `body`, and the instructions follow the dialog when it opens after the story renders.
+- Target the pressed element inside a container role, such as an element in a `role="dialog"` with `tabindex="-1"`.
+  Any `[role]` or `[tabindex]` ancestor was taken as the interactive element, so every element in the dialog targeted the whole dialog; only widget roles (`button`, `checkbox`, `tab`, …) and focusable `tabindex` count now.
+- Describe `<input type="checkbox">`, `radio`, `range` and `search` by their role (`checkbox "Notify"`) instead of `textbox`.
+
 ## 0.3.10
 
 - Make the peer dependencies `storybook`, `vite` and `react` optional, so `npx` and `pnpm dlx` no longer install them for the temporary mode.

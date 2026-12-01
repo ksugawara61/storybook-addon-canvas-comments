@@ -1,4 +1,9 @@
-import { buildSelector, describeElement, pickTarget } from "../element-selector.ts";
+import {
+  buildSelector,
+  describeElement,
+  findTargetRoot,
+  pickTarget,
+} from "../element-selector.ts";
 import { findStoryRoot } from "./element-editor.ts";
 
 // The documents of the frames' iframes, so a component dropped on a frame can find the element under it.
@@ -22,9 +27,10 @@ export const findDropAnchor = (
   doc: Document,
   point: { x: number; y: number },
 ): DropAnchor | undefined => {
-  const root = findStoryRoot(doc);
   const element = doc.elementFromPoint(point.x, point.y);
-  if (!element || !root.contains(element) || element === root) {
+  // Elements in a portal on `body` (an open dialog) are outside the story root but still part of the story.
+  const root = element ? findTargetRoot(element, findStoryRoot(doc)) : undefined;
+  if (!element || !root || element === root) {
     return undefined;
   }
   const target = pickTarget(element, root, { parent: false });
