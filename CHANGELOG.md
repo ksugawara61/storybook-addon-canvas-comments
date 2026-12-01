@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.11
+
 - Show how to run the CLIs with pnpm in the temporary mode, `pnpx --package=storybook-addon-canvas-comments <cli>`, in the README and in the `board-fix`, `board-fix-remote` and `canvas-issues` skills.
   They showed only `npx -p storybook-addon-canvas-comments <cli>`.
 - Let Element mode and component drops on the board target elements in an open dialog, popover or menu.
