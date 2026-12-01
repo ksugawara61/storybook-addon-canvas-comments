@@ -9,6 +9,7 @@ import { addons, types, useStorybookApi } from "storybook/manager-api";
 import { addFrame } from "./board-state.ts";
 import { PAGE_ID, PAGE_PATH, TOOL_ID } from "./constants.ts";
 import { BoardPage } from "./manager/board-page.tsx";
+import { NEW_FRAME_SIZE } from "./manager/frame-size.ts";
 import { updateActiveBoard } from "./manager/store.ts";
 
 const AddToBoardTool = () => {
@@ -21,10 +22,11 @@ const AddToBoardTool = () => {
     <button
       onClick={() => {
         updateActiveBoard((board) =>
-          addFrame(board, {
-            storyId: story.id,
-            title: `${story.title} / ${story.name}`,
-          }),
+          addFrame(
+            board,
+            { storyId: story.id, title: `${story.title} / ${story.name}` },
+            NEW_FRAME_SIZE,
+          ),
         );
         api.navigate(PAGE_PATH);
       }}

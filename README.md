@@ -105,7 +105,7 @@ The directory has its own `.gitignore`, so git ignores it while it exists.
 - Every other option goes to Storybook, such as `-p 6006` or `--no-open`.
 - `-c, --config-dir <dir>` — your config directory, if it is not `.storybook`.
 - `--addon-options <json|file>` — the addon's preset options, as JSON such as `'{"board":false}'`, or the path of a JSON file that holds them.
-  They are the same options as in `main.ts`: `board`, [`designSystems`](#design-system-components) and [`apiUrl`](#hosted-mode-cloudflare-pages--r2).
+  They are the same options as in `main.ts`: `board`, [`frameSize`](#board), [`designSystems`](#design-system-components) and [`apiUrl`](#hosted-mode-cloudflare-pages--r2).
 - `npx storybook-addon-canvas-comments build` runs `storybook build` the same way.
 
 The board's [design system components](#design-system-components) work too.
@@ -515,6 +515,30 @@ That is the default for `storybook dev` and `storybook build`.
 Every frame is a separate iframe, so keep a board to the stories you want to compare.
 Keep the Storybook sidebar shown while you use the board.
 With the sidebar hidden, Storybook places addon pages (and its own settings pages) in the wrong part of the window.
+
+New frames are 390×720, a phone, by default.
+For a desktop or tablet service, set the size of the frames added to the board with the preset option `frameSize`:
+
+```ts
+const config: StorybookConfig = {
+  addons: [
+    {
+      name: "storybook-addon-canvas-comments",
+      options: { frameSize: "desktop" },
+    },
+  ],
+};
+```
+
+| `frameSize` | Size of a new frame |
+| --- | --- |
+| `"mobile"` | 390×844 |
+| `"tablet"` | 768×1024 |
+| `"desktop"` | 1280×800 |
+| `{ width: 1440, height: 900 }` | Any size in px. It is at least 200×120, the smallest a frame can be resized to. |
+
+It sets only the size of new frames: frames already on a board keep theirs, and **Mobile** / **Tablet** / **Desktop** in the side panel still resize a frame.
+An unknown value is ignored with a warning when Storybook starts.
 
 To leave out the board page and the **+ Board** button, turn the board off in the preset options:
 

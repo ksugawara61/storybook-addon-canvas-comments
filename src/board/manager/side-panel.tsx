@@ -30,6 +30,7 @@ import {
   ELEMENT_ACCENT,
   REMOVE_ACCENT,
 } from "../constants.ts";
+import { FRAME_SIZE_PRESETS } from "../frame-size.ts";
 import { toInstructionsMarkdown } from "../instructions.ts";
 import type { ReviewState } from "../../types.ts";
 import { AgentHandoff } from "./agent-handoff.tsx";
@@ -38,9 +39,9 @@ import { updateActiveBoard } from "./store.ts";
 import { buttonStyle, inputStyle } from "./styles.ts";
 
 const SIZE_PRESETS = [
-  { height: 844, label: "Mobile", width: 390 },
-  { height: 1024, label: "Tablet", width: 768 },
-  { height: 800, label: "Desktop", width: 1280 },
+  FRAME_SIZE_PRESETS.mobile,
+  FRAME_SIZE_PRESETS.tablet,
+  FRAME_SIZE_PRESETS.desktop,
 ];
 
 type Props = {

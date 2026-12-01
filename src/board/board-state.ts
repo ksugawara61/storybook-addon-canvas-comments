@@ -6,7 +6,8 @@ import type {
   ComponentPlacement,
   ElementEdit,
 } from "./board-schema.ts";
-import { DEFAULT_FRAME_SIZE, FRAME_GAP } from "./constants.ts";
+import { FRAME_GAP } from "./constants.ts";
+import { DEFAULT_FRAME_SIZE, type FrameSize } from "./frame-size.ts";
 
 const createId = (): string => crypto.randomUUID();
 const now = (): string => new Date().toISOString();
@@ -47,9 +48,15 @@ const nextFramePosition = (frames: BoardFrame[]): { x: number; y: number } => {
 
 type StoryInput = Pick<BoardFrame, "storyId" | "title">;
 
-export const addFrame = (board: Board, story: StoryInput): Board => {
+/** Adds a frame of `size`, which defaults to the size without the `frameSize` preset option. */
+export const addFrame = (
+  board: Board,
+  story: StoryInput,
+  size: FrameSize = DEFAULT_FRAME_SIZE,
+): Board => {
   const frame: BoardFrame = {
-    ...DEFAULT_FRAME_SIZE,
+    height: size.height,
+    width: size.width,
     ...nextFramePosition(board.frames),
     args: "",
     id: createId(),

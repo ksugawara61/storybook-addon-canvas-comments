@@ -9,6 +9,7 @@ import { useStorybookState } from "storybook/manager-api";
 import { useTheme } from "storybook/theming";
 import { addFrame } from "../board-state.ts";
 import { isLibraryEntry } from "../design-system.ts";
+import { NEW_FRAME_SIZE } from "./frame-size.ts";
 import { updateActiveBoard } from "./store.ts";
 
 const MAX_RESULTS = 30;
@@ -42,7 +43,7 @@ export const StoryPicker = ({ fill = false }: { fill?: boolean }) => {
     .slice(0, MAX_RESULTS);
 
   const add = (story: StoryOption) => {
-    updateActiveBoard((board) => addFrame(board, story));
+    updateActiveBoard((board) => addFrame(board, story, NEW_FRAME_SIZE));
     setQuery("");
     setOpen(false);
   };
