@@ -34,6 +34,7 @@ Every other option is passed to Storybook, such as -p 6006 or --no-open.
 Examples:
   npx storybook-addon-canvas-comments dev -p 6006
   npx storybook-addon-canvas-comments dev --addon-options '{"board":false}'
+  npx storybook-addon-canvas-comments dev --addon-options '{"frameSize":"desktop"}'
   npx storybook-addon-canvas-comments dev --addon-options canvas-comments.json
 `;
 

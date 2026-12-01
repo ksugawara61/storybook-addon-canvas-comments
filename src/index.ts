@@ -11,12 +11,14 @@ import {
   BOARD_API_PATH,
   BOARD_REVIEW_API_PATH,
   DESIGN_SYSTEMS_ENV_KEY,
+  FRAME_SIZE_ENV_KEY,
 } from "./board/constants.ts";
 import {
   type DesignSystemOption,
   LIBRARY_TAG,
   normalizeDesignSystems,
 } from "./board/design-system.ts";
+import { type FrameSizeOption, normalizeFrameSize } from "./board/frame-size.ts";
 import { isLibraryOption, libraryStoriesEntries } from "./board/library.ts";
 import {
   createCanvasCommentReply,
@@ -57,9 +59,14 @@ export type CanvasCommentsPresetOptions = {
    * See "Design system components" in the README.
    */
   designSystems?: DesignSystemOption[];
+  /**
+   * Size of the frames added to the board: `"mobile"` (390×844), `"tablet"` (768×1024),
+   * `"desktop"` (1280×800), or `{ width, height }` in px. Defaults to 390×720.
+   */
+  frameSize?: FrameSizeOption;
 };
 
-export type { DesignSystemOption };
+export type { DesignSystemOption, FrameSizeOption };
 
 export const managerEntries = (
   entries: string[] = [],
@@ -117,6 +124,12 @@ export const env = (
   options: CanvasCommentsPresetOptions = {},
 ): Record<string, string> => {
   const designSystems = normalizeDesignSystems(options.designSystems);
+  const frameSize = normalizeFrameSize(options.frameSize);
+  if (options.frameSize !== undefined && !frameSize) {
+    console.warn(
+      `[canvas-comments] Ignoring frameSize ${JSON.stringify(options.frameSize)}: use "mobile", "tablet", "desktop" or { width, height }.`,
+    );
+  }
   return {
     ...existing,
     ...(options.apiUrl ? { CANVAS_COMMENTS_API_URL: options.apiUrl } : {}),
@@ -124,6 +137,7 @@ export const env = (
     ...(designSystems.length > 0
       ? { [DESIGN_SYSTEMS_ENV_KEY]: JSON.stringify(designSystems) }
       : {}),
+    ...(frameSize ? { [FRAME_SIZE_ENV_KEY]: JSON.stringify(frameSize) } : {}),
   };
 };
 

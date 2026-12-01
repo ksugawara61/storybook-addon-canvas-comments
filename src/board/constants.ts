@@ -30,11 +30,13 @@ export const ELEMENT_ACCENT = "#a855f7";
 /** Marks elements with an instruction to remove them. */
 export const REMOVE_ACCENT = "#dc2626";
 
-export const DEFAULT_FRAME_SIZE = { height: 720, width: 390 };
 export const FRAME_GAP = 64;
 
 /** Preset env key that carries the `designSystems` option to the manager as JSON. */
 export const DESIGN_SYSTEMS_ENV_KEY = "CANVAS_COMMENTS_DESIGN_SYSTEMS";
+
+/** Preset env key that carries the `frameSize` option to the manager as JSON. */
+export const FRAME_SIZE_ENV_KEY = "CANVAS_COMMENTS_FRAME_SIZE";
 
 export const COMPONENT_ACCENT = "#0891b2";
 export const DEFAULT_COMPONENT_SIZE = { height: 64, width: 320 };

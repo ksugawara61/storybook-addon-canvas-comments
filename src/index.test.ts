@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { managerEntries, stories, tags, viteFinal } from "./index";
+import { describe, expect, it, vi } from "vitest";
+import { env, managerEntries, stories, tags, viteFinal } from "./index";
 
 describe("managerEntries", () => {
   it("adds the comments manager and the board page by default", () => {
@@ -38,6 +38,27 @@ describe("library design systems", () => {
         designSystems: [{ name: "UI", titlePrefix: "UI/" }],
       }),
     ).toEqual(["../src/**/*.stories.tsx"]);
+  });
+});
+
+describe("env", () => {
+  it("passes frameSize to the manager as a width and height", () => {
+    expect(env({ EXISTING: "1" }, { frameSize: "desktop" })).toEqual({
+      CANVAS_COMMENTS_FRAME_SIZE: JSON.stringify({ height: 800, width: 1280 }),
+      EXISTING: "1",
+    });
+    expect(env({}, { frameSize: { height: 900, width: 1440 } })).toEqual({
+      CANVAS_COMMENTS_FRAME_SIZE: JSON.stringify({ height: 900, width: 1440 }),
+    });
+  });
+
+  it("leaves frameSize out without the option or with an unknown one", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(env({}, {})).toEqual({});
+    expect(warn).not.toHaveBeenCalled();
+    expect(env({}, { frameSize: "watch" as never })).toEqual({});
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 });
 

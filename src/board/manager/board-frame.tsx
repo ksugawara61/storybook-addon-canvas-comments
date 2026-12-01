@@ -17,6 +17,7 @@ import type {
 } from "../board-schema.ts";
 import { duplicateFrame, removeFrame, updateFrame } from "../board-state.ts";
 import { COMPONENT_ACCENT, ELEMENT_ACCENT } from "../constants.ts";
+import { MIN_FRAME_SIZE } from "../frame-size.ts";
 import { BoardComponent } from "./board-component.tsx";
 import { startDrag } from "./drag.ts";
 import { setFrameDocument } from "./frame-documents.ts";
@@ -26,8 +27,6 @@ import type { BoardMode } from "./types.ts";
 import { useAppliedEdits, useElementEditor } from "./use-frame-document.ts";
 
 const HEADER_HEIGHT = 32;
-const MIN_WIDTH = 200;
-const MIN_HEIGHT = 120;
 
 const buildFrameUrl = (frame: Frame): string => {
   const params = new URLSearchParams({ id: frame.storyId, viewMode: "story" });
@@ -103,8 +102,8 @@ export const BoardFrame = ({
     y: Math.round(frame.y + dy),
   }));
   const resizeFrame = dragFrame((dx, dy) => ({
-    height: Math.max(MIN_HEIGHT, Math.round(frame.height + dy)),
-    width: Math.max(MIN_WIDTH, Math.round(frame.width + dx)),
+    height: Math.max(MIN_FRAME_SIZE.height, Math.round(frame.height + dy)),
+    width: Math.max(MIN_FRAME_SIZE.width, Math.round(frame.width + dx)),
   }));
 
   const contentInteractive =

@@ -34,6 +34,15 @@ describe("addFrame", () => {
       { x: 390 + FRAME_GAP, y: 0 },
     ]);
   });
+
+  it("uses the given size, such as the frameSize option's", () => {
+    const board = addFrame(createBoard("Compare"), story, {
+      height: 800,
+      width: 1280,
+    });
+
+    expect(board.frames[0]).toMatchObject({ height: 800, width: 1280 });
+  });
 });
 
 describe("duplicateFrame", () => {

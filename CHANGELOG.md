@@ -8,6 +8,9 @@
 - Target the pressed element inside a container role, such as an element in a `role="dialog"` with `tabindex="-1"`.
   Any `[role]` or `[tabindex]` ancestor was taken as the interactive element, so every element in the dialog targeted the whole dialog; only widget roles (`button`, `checkbox`, `tab`, …) and focusable `tabindex` count now.
 - Describe `<input type="checkbox">`, `radio`, `range` and `search` by their role (`checkbox "Notify"`) instead of `textbox`.
+- Add the preset option `frameSize` to set the size of the frames added to the board.
+  New frames were always 390×720, a phone, so a desktop service had to resize every frame.
+  `frameSize: "desktop"` (1280×800), `"tablet"` (768×1024), `"mobile"` (390×844) or `{ width, height }` sets it; without the option, frames stay 390×720.
 
 ## 0.3.10
 
