@@ -43,7 +43,8 @@ The defaults below apply when it does not exist or says nothing on a point.
 Run the `canvas-comments-dom-map` CLI from the package that has the addon installed.
 Use the project's package manager (`pnpm exec`, `npx`, `yarn`, ...).
 If the addon is not installed (Storybook runs in the temporary mode, `npx storybook-addon-canvas-comments dev`),
-use `npx -p storybook-addon-canvas-comments canvas-comments-dom-map ...`:
+use `npx -p storybook-addon-canvas-comments canvas-comments-dom-map ...`,
+or with pnpm, `pnpx --package=storybook-addon-canvas-comments canvas-comments-dom-map ...`:
 
 ```bash
 pnpm exec canvas-comments-dom-map \

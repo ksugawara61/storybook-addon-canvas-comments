@@ -132,12 +132,19 @@ All three kinds work as with the addon installed:
   `"auto"` needs TypeScript installed in the project, as without the temporary mode.
 
 Comments and boards are saved to `.storybook/canvas-comments/`, as with the addon installed.
-Run the CLIs below with `npx -p storybook-addon-canvas-comments`, for example:
+Run the CLIs below with `npx -p storybook-addon-canvas-comments`, or with pnpm, `pnpx --package=storybook-addon-canvas-comments`, for example:
 
 ```bash
 npx -p storybook-addon-canvas-comments canvas-comments-wait-comments
-npx -p storybook-addon-canvas-comments canvas-comments-wait-board
+npx -p storybook-addon-canvas-comments canvas-comments-wait-board --format json
+npx -p storybook-addon-canvas-comments canvas-comments-board-resolve --ids <id1>,<id2>
+# or
+pnpx --package=storybook-addon-canvas-comments canvas-comments-wait-comments
+pnpx --package=storybook-addon-canvas-comments canvas-comments-wait-board --format json
+pnpx --package=storybook-addon-canvas-comments canvas-comments-board-resolve --ids <id1>,<id2>
 ```
+
+`pnpx` is short for `pnpm dlx`, so `pnpm dlx --package=storybook-addon-canvas-comments <cli>` works too.
 
 The temporary mode needs the same setup as the addon: Storybook with the Vite builder, installed in the project.
 If your main config already lists the addon, it adds nothing and warns.
