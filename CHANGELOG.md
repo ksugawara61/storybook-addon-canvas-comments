@@ -13,6 +13,8 @@
 - Add the preset option `frameSize` to set the size of the frames added to the board.
   New frames were always 390×720, a phone, so a desktop service had to resize every frame.
   `frameSize: "desktop"` (1280×800), `"tablet"` (768×1024), `"mobile"` (390×844) or `{ width, height }` sets it; without the option, frames stay 390×720.
+- List the components of a design system with `components: "auto"` faster when Storybook starts.
+  It read TypeScript's built-in lib files and every `@types` package of the project, which a component's exports do not need.
 
 ## 0.3.10
 

@@ -58,9 +58,13 @@ export const listExportedComponents = (
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     noEmit: true,
+    // Whether an export can be called or constructed does not depend on the built-in lib files
+    // or on every @types package, and parsing them takes most of the time.
+    noLib: true,
     resolveJsonModule: true,
     skipLibCheck: true,
     target: ts.ScriptTarget.ES2022,
+    types: [],
   };
   const resolved = ts.resolveModuleName(
     importPath,
