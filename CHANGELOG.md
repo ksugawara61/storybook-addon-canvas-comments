@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show how to run the CLIs with pnpm in the temporary mode, `pnpx --package=storybook-addon-canvas-comments <cli>`, in the README and in the `board-fix`, `board-fix-remote` and `canvas-issues` skills.
+  They showed only `npx -p storybook-addon-canvas-comments <cli>`.
 - Let Element mode and component drops on the board target elements in an open dialog, popover or menu.
   Libraries such as Chakra UI render these into a portal on `body`, outside `#storybook-root`, so pressing an element in a Dialog made no instruction, and a component dropped on one recorded only its position, without `over <role> "<name>"`.
   Elements in a portal now get a selector that starts from `body`, and the instructions follow the dialog when it opens after the story renders.

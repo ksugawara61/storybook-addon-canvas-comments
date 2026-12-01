@@ -32,6 +32,13 @@ All args are optional.
 - If the addon is not installed (no `storybook-addon-canvas-comments` in `package.json`), use the temporary mode:
   start Storybook with `npx storybook-addon-canvas-comments dev`,
   and run each CLI with `npx -p storybook-addon-canvas-comments <cli> ...`. Do not add the addon to the project.
+  With pnpm, start Storybook with `pnpm dlx storybook-addon-canvas-comments dev`,
+  and run each CLI with `pnpx --package=storybook-addon-canvas-comments <cli> ...`:
+
+  ```bash
+  pnpx --package=storybook-addon-canvas-comments canvas-comments-wait-board --format json
+  pnpx --package=storybook-addon-canvas-comments canvas-comments-board-resolve --ids <id1>,<id2>
+  ```
 - The board saves to `board.json` only through the Storybook dev server.
   If Storybook is not running, start it in the background (`storybook dev`), or ask the user to.
   A statically built Storybook keeps the board in the browser and cannot signal an agent.
