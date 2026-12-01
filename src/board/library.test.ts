@@ -12,6 +12,9 @@ import {
 
 let projectDir: string;
 
+// Reading the exports loads TypeScript, which can take seconds on a busy CI runner.
+const TYPESCRIPT_TIMEOUT = 30_000;
+
 const writeFiles = async (files: Record<string, string>) => {
   for (const [path, content] of Object.entries(files)) {
     await mkdir(join(projectDir, path, ".."), { recursive: true });
@@ -61,7 +64,7 @@ describe("listExportedComponents", () => {
       "Panel",
       "ThemeProvider",
     ]);
-  });
+  }, TYPESCRIPT_TIMEOUT);
 
   it("throws for a module it cannot resolve", () => {
     expect(() => listExportedComponents("@acme/missing", projectDir)).toThrow(
@@ -84,7 +87,7 @@ describe("resolveLibraryComponents", () => {
         projectDir,
       ),
     ).toEqual(["Button", "Badge"]);
-  });
+  }, TYPESCRIPT_TIMEOUT);
 });
 
 describe("libraryStorySource", () => {
@@ -168,5 +171,5 @@ describe("libraryStoriesEntries", () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('Skipped the design system "@acme/missing"'),
     );
-  });
+  }, TYPESCRIPT_TIMEOUT);
 });
