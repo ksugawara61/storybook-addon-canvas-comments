@@ -6,6 +6,7 @@ import { createApiClient } from "../infra/storage/api-client.ts";
 import { resolveCommentsFile } from "../infra/storage/fs-adapter.ts";
 import { createFsReviewStore } from "../infra/storage/review-store.ts";
 import type { ReviewState, ReviewStatus } from "../domain/shared/types.ts";
+import { runCli } from "./options.ts";
 
 const HELP = `Usage:
   canvas-comments-wait-comments [options]
@@ -247,11 +248,4 @@ const main = async () => {
   console.log(JSON.stringify(result, null, 2));
 };
 
-void (async () => {
-  try {
-    await main();
-  } catch (error: unknown) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  }
-})();
+runCli(main);

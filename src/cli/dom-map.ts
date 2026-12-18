@@ -3,6 +3,7 @@ import {
   type CanvasCommentDomMapStatus,
   createCanvasCommentDomMap,
 } from "../usecase/comment/dom-map.ts";
+import { runCli } from "./options.ts";
 
 const HELP = `Usage:
   canvas-comments-dom-map [options]
@@ -131,11 +132,4 @@ const main = async () => {
   console.log(JSON.stringify(result, null, 2));
 };
 
-void (async () => {
-  try {
-    await main();
-  } catch (error: unknown) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  }
-})();
+runCli(main);
