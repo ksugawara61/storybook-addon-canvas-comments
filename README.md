@@ -802,7 +802,7 @@ They store comments in a Cloudflare R2 bucket instead:
   - Bind an R2 bucket as `CANVAS_COMMENTS_BUCKET`
 
 The Functions import files from outside `src/cloudflare/`.
-They are `src/board/board-items.ts`, `src/board/board-schema.ts`, `src/comment-schema.ts`, `src/constants.ts`, `src/review-schema.ts`, `src/types.ts` and `src/storage/*`.
+They are the files under `src/domain/` and `src/infra/storage/`.
 The installed package ships all of them under `node_modules/storybook-addon-canvas-comments/src/`.
 Copy that whole `src/` tree to a working directory and run `wrangler pages deploy` from its `src/cloudflare`.
 Copying only `src/cloudflare/` is not enough.

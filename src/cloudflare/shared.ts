@@ -1,6 +1,6 @@
-import { R2Adapter } from "../storage/r2-adapter.ts";
-import { R2BoardStore } from "../storage/r2-board-store.ts";
-import type { R2BucketLike } from "../storage/r2-object.ts";
+import { R2Adapter } from "../infra/storage/r2-adapter.ts";
+import { R2BoardStore } from "../infra/storage/r2-board-store.ts";
+import type { R2BucketLike } from "../infra/storage/r2-object.ts";
 
 export type Env = {
   /** R2 bucket that holds `<app>/comments.json` and `<app>/board.json` for each app. */

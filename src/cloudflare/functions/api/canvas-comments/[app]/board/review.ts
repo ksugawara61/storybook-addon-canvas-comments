@@ -1,4 +1,4 @@
-import { readReviewStatus } from "../../../../../../review-schema.ts";
+import { readReviewStatus } from "../../../../../../domain/comment/review-schema.ts";
 import type { Env } from "../../../../../shared.ts";
 import {
   INVALID_APP,

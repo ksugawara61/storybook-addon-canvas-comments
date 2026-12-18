@@ -30,8 +30,8 @@ import {
   PANEL_ID,
   PARAM_KEY,
   TOOL_ID,
-} from "./constants";
-import { formatDate, replyAuthorLabel } from "./reply-display";
+} from "./domain/shared/constants.ts";
+import { formatDate, replyAuthorLabel } from "./domain/comment/reply-display.ts";
 import type {
   CanvasComment,
   CanvasCommentA11yAnchor,
@@ -40,7 +40,7 @@ import type {
   CanvasCommentStatus,
   ReviewState,
   ReviewStatus,
-} from "./types";
+} from "./domain/shared/types.ts";
 
 const styles = {
   actions: {

@@ -1,8 +1,8 @@
 import {
   type ReplyToCanvasCommentOptions,
   replyToCanvasComment,
-} from "../reply-comment.ts";
-import type { CanvasCommentReplyAuthor } from "../types.ts";
+} from "../usecase/comment/reply-comment.ts";
+import type { CanvasCommentReplyAuthor } from "../domain/shared/types.ts";
 
 const HELP = `Usage:
   canvas-comments-reply --comment-id <id> --body <text> [options]

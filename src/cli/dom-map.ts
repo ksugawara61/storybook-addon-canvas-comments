@@ -2,7 +2,7 @@ import {
   type CanvasCommentDomMapOptions,
   type CanvasCommentDomMapStatus,
   createCanvasCommentDomMap,
-} from "../dom-map";
+} from "../usecase/comment/dom-map.ts";
 
 const HELP = `Usage:
   canvas-comments-dom-map [options]

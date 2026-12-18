@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { env, managerEntries, stories, tags, viteFinal } from "./index";
+import { env, managerEntries, stories, tags, viteFinal } from "./index.ts";
 
 describe("managerEntries", () => {
   it("adds the comments manager and the board page by default", () => {
     expect(managerEntries(["existing.js"])).toEqual([
       "existing.js",
       expect.stringMatching(/manager\.tsx$/),
-      expect.stringMatching(/board[/\\]manager\.tsx$/),
+      expect.stringMatching(/board-manager\.tsx$/),
     ]);
   });
 

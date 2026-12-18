@@ -2,3 +2,7 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAge: 4320
+
+minimumReleaseAgeExclude:
+  # 自前のパッケージ。公開直後の版をすぐ取り込むため対象外にする
+  - eslint-plugin-file-contract

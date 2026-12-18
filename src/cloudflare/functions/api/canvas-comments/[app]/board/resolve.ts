@@ -1,4 +1,4 @@
-import { readResolveRequest } from "../../../../../../board/board-items.ts";
+import { readResolveRequest } from "../../../../../../domain/board/board-items.ts";
 import type { Env } from "../../../../../shared.ts";
 import {
   INVALID_APP,

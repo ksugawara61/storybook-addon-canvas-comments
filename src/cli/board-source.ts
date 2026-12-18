@@ -1,6 +1,7 @@
-import { boardPathsFromFile, createBoardPaths } from "../board/api.ts";
-import { type BoardSource, fsBoardSource } from "../board/board-watch.ts";
-import { BoardApiClient } from "../board/board-api-client.ts";
+import { boardPathsFromFile, createBoardPaths } from "../infra/board/api.ts";
+import type { BoardSource } from "../domain/board/board-source.ts";
+import { fsBoardSource } from "../infra/board/fs-board-source.ts";
+import { BoardApiClient } from "../infra/board/board-api-client.ts";
 
 export const BOARD_SOURCE_HELP = `  --board-file <path>         Path to board.json, which holds the review status
                               too. Defaults to .storybook/canvas-comments/board.json

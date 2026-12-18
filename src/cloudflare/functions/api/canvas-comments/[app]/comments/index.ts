@@ -1,4 +1,4 @@
-import { isCanvasComment } from "../../../../../../comment-schema.ts";
+import { isCanvasComment } from "../../../../../../domain/comment/comment-schema.ts";
 import type { Env } from "../../../../../shared.ts";
 import {
   INVALID_APP,

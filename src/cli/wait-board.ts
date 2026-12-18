@@ -1,4 +1,4 @@
-import { BoardWaitTimeoutError, waitForBoard } from "../board/board-watch.ts";
+import { BoardWaitTimeoutError, waitForBoard } from "../usecase/board/board-watch.ts";
 import { BOARD_SOURCE_HELP, openBoardSource } from "./board-source.ts";
 import { CliError, parseInteger, parseOptions, runCli } from "./options.ts";
 

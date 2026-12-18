@@ -6,31 +6,31 @@ import {
   createBoardPaths,
   handleBoardRequest,
   handleBoardReviewRequest,
-} from "./board/api.ts";
+} from "./infra/board/api.ts";
 import {
   BOARD_API_PATH,
   BOARD_REVIEW_API_PATH,
   DESIGN_SYSTEMS_ENV_KEY,
   FRAME_SIZE_ENV_KEY,
-} from "./board/constants.ts";
+} from "./domain/board/constants.ts";
 import {
   type DesignSystemOption,
   LIBRARY_TAG,
   normalizeDesignSystems,
-} from "./board/design-system.ts";
-import { type FrameSizeOption, normalizeFrameSize } from "./board/frame-size.ts";
-import { isLibraryOption, libraryStoriesEntries } from "./board/library.ts";
+} from "./domain/board/design-system.ts";
+import { type FrameSizeOption, normalizeFrameSize } from "./domain/board/frame-size.ts";
+import { isLibraryOption, libraryStoriesEntries } from "./infra/board/library.ts";
 import {
   createCanvasCommentReply,
   isCanvasComment,
   readCanvasCommentReplyInput,
   readCanvasCommentStatus,
-} from "./comment-schema.ts";
-import { API_PATH, BASE_API_PATH, REVIEW_API_PATH } from "./constants.ts";
-import { readReviewStatus } from "./review-schema.ts";
-import { FsAdapter } from "./storage/fs-adapter.ts";
-import { FsReviewStore } from "./storage/review-store.ts";
-import type { StorageAdapter } from "./storage/types.ts";
+} from "./domain/comment/comment-schema.ts";
+import { API_PATH, BASE_API_PATH, REVIEW_API_PATH } from "./domain/shared/constants.ts";
+import { readReviewStatus } from "./domain/comment/review-schema.ts";
+import { FsAdapter } from "./infra/storage/fs-adapter.ts";
+import { FsReviewStore } from "./infra/storage/review-store.ts";
+import type { StorageAdapter } from "./infra/storage/types.ts";
 
 // From source (src/index.ts) the sibling entries are .tsx / .ts files.
 // From the build (dist/index.js) tsup has emitted them as .js files.
@@ -43,7 +43,7 @@ const previewEntry = fileURLToPath(
 );
 const boardManagerEntry = fileURLToPath(
   new URL(
-    isSource ? "./board/manager.tsx" : "./board-manager.js",
+    isSource ? "./board-manager.tsx" : "./board-manager.js",
     import.meta.url,
   ),
 );
@@ -426,6 +426,6 @@ export const viteFinal = async (
   plugins: [...(config.plugins ?? []), canvasCommentsApi()],
 });
 
-export type { BoardFile } from "./board/board-schema.ts";
-export type { CanvasCommentsPluginOptions } from "./vite-plugin.ts";
-export { canvasCommentsPlugin } from "./vite-plugin.ts";
+export type { BoardFile } from "./domain/board/board-schema.ts";
+export type { CanvasCommentsPluginOptions } from "./infra/vite/vite-plugin.ts";
+export { canvasCommentsPlugin } from "./infra/vite/vite-plugin.ts";

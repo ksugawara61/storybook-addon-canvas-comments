@@ -3,11 +3,11 @@ import { readFileSync, realpathSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseTemporaryArgs } from "../temporary/args.ts";
+import { parseTemporaryArgs } from "../infra/temporary/args.ts";
 import {
   MARKER_FILE,
   prepareTemporaryConfigDir,
-} from "../temporary/config-dir.ts";
+} from "../infra/temporary/config-dir.ts";
 import { runCli } from "./options.ts";
 
 const HELP = `Usage:
