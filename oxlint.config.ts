@@ -23,11 +23,13 @@ const anyExport: FileContractOptions["exports"] = [
   { kind: "function" },
   { kind: "constant" },
   { kind: "type" },
+  { kind: "errorClass", name: "*Error" },
 ];
 const anyDeclaration: FileContractOptions["declarations"] = [
   "function",
   "constant",
   "type",
+  "errorClass",
 ];
 
 const layer = (
@@ -41,12 +43,6 @@ const layer = (
     ...options,
   },
 ];
-
-/**
- * Error を継承する class があり、まだ file-contract を当てられないファイル。
- * プラグインに errorClass が入った版に上げたら外す。
- */
-const pendingClassOrLet = ["src/usecase/board/board-watch.ts"];
 
 const tests = ["src/**/*.test.ts", "src/test/**"];
 
@@ -91,7 +87,7 @@ export default defineConfig({
       },
     },
     {
-      excludeFiles: [...tests, ...pendingClassOrLet],
+      excludeFiles: tests,
       files: ["src/infra/**"],
       rules: {
         "file-contract/file-contract": layer({
@@ -107,7 +103,7 @@ export default defineConfig({
       },
     },
     {
-      excludeFiles: [...tests, ...pendingClassOrLet],
+      excludeFiles: tests,
       files: ["src/usecase/**"],
       rules: {
         "file-contract/file-contract": layer({
@@ -122,7 +118,7 @@ export default defineConfig({
       },
     },
     {
-      excludeFiles: [...tests, ...pendingClassOrLet],
+      excludeFiles: tests,
       files: ["src/ui/**"],
       rules: {
         "file-contract/file-contract": layer({
