@@ -1,7 +1,7 @@
 import {
   createCanvasCommentReply,
   readCanvasCommentReplyInput,
-} from "../../../../../../../comment-schema.ts";
+} from "../../../../../../../domain/comment/comment-schema.ts";
 import type { Env } from "../../../../../../shared.ts";
 import {
   INVALID_APP,

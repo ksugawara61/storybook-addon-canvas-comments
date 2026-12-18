@@ -1,11 +1,11 @@
 import {
   type CanvasCommentDomMapStatus,
   createCanvasCommentDomMap,
-} from "../dom-map.ts";
-import { ApiClient } from "../storage/api-client.ts";
-import { resolveCommentsFile } from "../storage/fs-adapter.ts";
-import { FsReviewStore } from "../storage/review-store.ts";
-import type { ReviewState, ReviewStatus } from "../types.ts";
+} from "../usecase/comment/dom-map.ts";
+import { ApiClient } from "../infra/storage/api-client.ts";
+import { resolveCommentsFile } from "../infra/storage/fs-adapter.ts";
+import { FsReviewStore } from "../infra/storage/review-store.ts";
+import type { ReviewState, ReviewStatus } from "../domain/shared/types.ts";
 
 const HELP = `Usage:
   canvas-comments-wait-comments [options]

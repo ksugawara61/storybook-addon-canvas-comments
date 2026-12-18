@@ -1,4 +1,4 @@
-import { readCanvasCommentStatus } from "../../../../../../comment-schema.ts";
+import { readCanvasCommentStatus } from "../../../../../../domain/comment/comment-schema.ts";
 import type { Env } from "../../../../../shared.ts";
 import {
   INVALID_APP,

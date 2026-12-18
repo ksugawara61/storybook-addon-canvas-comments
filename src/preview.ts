@@ -4,8 +4,8 @@ import type {
   StoryContext,
 } from "storybook/internal/types";
 import { addons, useEffect, useGlobals } from "storybook/preview-api";
-import { createA11yAnchor } from "./a11y-anchor";
-import { resolveCommentPoint } from "./comment-point";
+import { createA11yAnchor } from "./ui/preview/a11y-anchor.ts";
+import { resolveCommentPoint } from "./ui/preview/comment-point.ts";
 import {
   API_HEADERS,
   API_PATH,
@@ -14,15 +14,15 @@ import {
   getApiPath,
   OVERLAY_ATTRIBUTE,
   PARAM_KEY,
-} from "./constants";
-import { summarizeTarget } from "./dom-summary";
+} from "./domain/shared/constants.ts";
+import { summarizeTarget } from "./ui/preview/dom-summary.ts";
 import {
   createPinReplyBadge,
   createPinReplyList,
   pinLabel,
   tooltipShift,
-} from "./pin-tooltip";
-import type { CanvasComment } from "./types";
+} from "./ui/preview/pin-tooltip.ts";
+import type { CanvasComment } from "./domain/shared/types.ts";
 
 const OVERLAY_ROOT_ID = "storybook-addon-canvas-comments-overlay";
 const INPUT_ROOT_ID = "storybook-addon-canvas-comments-input";

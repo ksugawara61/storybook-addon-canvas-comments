@@ -1,4 +1,4 @@
-import { parseBoardFile } from "../../../../../../board/board-schema.ts";
+import { parseBoardFile } from "../../../../../../domain/board/board-schema.ts";
 import type { Env } from "../../../../../shared.ts";
 import {
   INVALID_APP,
