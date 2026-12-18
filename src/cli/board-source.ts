@@ -1,7 +1,7 @@
 import { boardPathsFromFile, createBoardPaths } from "../infra/board/api.ts";
 import type { BoardSource } from "../domain/board/board-source.ts";
 import { fsBoardSource } from "../infra/board/fs-board-source.ts";
-import { BoardApiClient } from "../infra/board/board-api-client.ts";
+import { createBoardApiClient } from "../infra/board/board-api-client.ts";
 
 export const BOARD_SOURCE_HELP = `  --board-file <path>         Path to board.json, which holds the review status
                               too. Defaults to .storybook/canvas-comments/board.json
@@ -23,7 +23,7 @@ export const openBoardSource = (options: {
     throw new Error("Pass either --board-file or --api-url, not both.");
   }
   if (options.apiUrl) {
-    return new BoardApiClient(options.apiUrl);
+    return createBoardApiClient(options.apiUrl);
   }
   return fsBoardSource(
     options.boardFile ? boardPathsFromFile(options.boardFile) : createBoardPaths(),

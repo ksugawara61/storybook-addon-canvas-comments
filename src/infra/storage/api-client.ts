@@ -33,72 +33,38 @@ export const accessHeadersFromEnv = (
 };
 
 /** Reads and writes comments through a hosted canvas-comments API over HTTP. */
-export class ApiClient {
-  readonly #commentsUrl: string;
-  readonly #headers: Record<string, string>;
-  readonly #reviewUrl: string;
-
-  /**
-   * @param apiUrl e.g. `https://example.pages.dev/api/canvas-comments/curio/comments`
-   * @param env Source of the Cloudflare Access service token. Defaults to `process.env`.
-   */
-  constructor(apiUrl: string, env: AccessEnv = process.env) {
-    this.#headers = { ...API_HEADERS, ...accessHeadersFromEnv(env) };
-    this.#commentsUrl = apiUrl.replace(/\/+$/, "");
-
-    if (!this.#commentsUrl.endsWith("/comments")) {
-      throw new Error(`--api-url must end with /comments, got "${apiUrl}".`);
-    }
-
-    this.#reviewUrl = this.#commentsUrl.replace(/\/comments$/, "/review");
-  }
-
-  list(): Promise<CanvasComment[]> {
-    return this.#request<CanvasComment[]>(this.#commentsUrl);
-  }
-
-  updateStatus(
-    id: string,
-    status: CanvasCommentStatus,
-  ): Promise<CanvasComment> {
-    return this.#send<CanvasComment>(
-      `${this.#commentsUrl}/${encodeURIComponent(id)}`,
-      "PATCH",
-      { status },
-    );
-  }
-
+export type ApiClient = {
+  list(): Promise<CanvasComment[]>;
+  updateStatus(id: string, status: CanvasCommentStatus): Promise<CanvasComment>;
   reply(
     id: string,
     reply: { author: CanvasCommentReplyAuthor; body: string },
-  ): Promise<CanvasComment> {
-    return this.#send<CanvasComment>(
-      `${this.#commentsUrl}/${encodeURIComponent(id)}/replies`,
-      "POST",
-      reply,
-    );
+  ): Promise<CanvasComment>;
+  readReview(): Promise<ReviewState>;
+  writeReview(status: ReviewStatus): Promise<ReviewState>;
+};
+
+/**
+ * @param apiUrl e.g. `https://example.pages.dev/api/canvas-comments/curio/comments`
+ * @param env Source of the Cloudflare Access service token. Defaults to `process.env`.
+ */
+export const createApiClient = (
+  apiUrl: string,
+  env: AccessEnv = process.env,
+): ApiClient => {
+  const headers = { ...API_HEADERS, ...accessHeadersFromEnv(env) };
+  const commentsUrl = apiUrl.replace(/\/+$/, "");
+
+  if (!commentsUrl.endsWith("/comments")) {
+    throw new Error(`--api-url must end with /comments, got "${apiUrl}".`);
   }
 
-  readReview(): Promise<ReviewState> {
-    return this.#request<ReviewState>(this.#reviewUrl);
-  }
+  const reviewUrl = commentsUrl.replace(/\/comments$/, "/review");
 
-  writeReview(status: ReviewStatus): Promise<ReviewState> {
-    return this.#send<ReviewState>(this.#reviewUrl, "POST", { status });
-  }
-
-  #send<T>(url: string, method: string, body: unknown): Promise<T> {
-    return this.#request<T>(url, {
-      body: JSON.stringify(body),
-      headers: { ...this.#headers, "content-type": "application/json" },
-      method,
-    });
-  }
-
-  async #request<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const request = async <T>(url: string, init: RequestInit = {}): Promise<T> => {
     const response = await fetch(url, {
       ...init,
-      headers: init.headers ?? this.#headers,
+      headers: init.headers ?? headers,
     });
 
     if (!response.ok) {
@@ -108,5 +74,31 @@ export class ApiClient {
     }
 
     return (await response.json()) as T;
-  }
-}
+  };
+
+  const send = <T>(url: string, method: string, body: unknown): Promise<T> =>
+    request<T>(url, {
+      body: JSON.stringify(body),
+      headers: { ...headers, "content-type": "application/json" },
+      method,
+    });
+
+  return {
+    list: () => request<CanvasComment[]>(commentsUrl),
+    updateStatus: (id, status) =>
+      send<CanvasComment>(
+        `${commentsUrl}/${encodeURIComponent(id)}`,
+        "PATCH",
+        { status },
+      ),
+    reply: (id, reply) =>
+      send<CanvasComment>(
+        `${commentsUrl}/${encodeURIComponent(id)}/replies`,
+        "POST",
+        reply,
+      ),
+    readReview: () => request<ReviewState>(reviewUrl),
+    writeReview: (status) =>
+      send<ReviewState>(reviewUrl, "POST", { status }),
+  };
+};

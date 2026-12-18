@@ -23,11 +23,13 @@ const anyExport: FileContractOptions["exports"] = [
   { kind: "function" },
   { kind: "constant" },
   { kind: "type" },
+  { kind: "errorClass", name: "*Error" },
 ];
 const anyDeclaration: FileContractOptions["declarations"] = [
   "function",
   "constant",
   "type",
+  "errorClass",
 ];
 
 const layer = (
@@ -40,22 +42,6 @@ const layer = (
     locale: "ja",
     ...options,
   },
-];
-
-/**
- * class と let を使っていて、まだ file-contract を当てられないファイル。
- * factory 関数と const に書き換えたものから外していく。
- */
-const pendingClassOrLet = [
-  "src/infra/board/board-api-client.ts",
-  "src/infra/storage/api-client.ts",
-  "src/infra/storage/fs-adapter.ts",
-  "src/infra/storage/r2-adapter.ts",
-  "src/infra/storage/r2-board-store.ts",
-  "src/infra/storage/r2-object.ts",
-  "src/infra/storage/review-store.ts",
-  "src/ui/board/store.ts",
-  "src/usecase/board/board-watch.ts",
 ];
 
 const tests = ["src/**/*.test.ts", "src/test/**"];
@@ -101,7 +87,7 @@ export default defineConfig({
       },
     },
     {
-      excludeFiles: [...tests, ...pendingClassOrLet],
+      excludeFiles: tests,
       files: ["src/infra/**"],
       rules: {
         "file-contract/file-contract": layer({
@@ -117,7 +103,7 @@ export default defineConfig({
       },
     },
     {
-      excludeFiles: [...tests, ...pendingClassOrLet],
+      excludeFiles: tests,
       files: ["src/usecase/**"],
       rules: {
         "file-contract/file-contract": layer({
@@ -132,7 +118,7 @@ export default defineConfig({
       },
     },
     {
-      excludeFiles: [...tests, ...pendingClassOrLet],
+      excludeFiles: tests,
       files: ["src/ui/**"],
       rules: {
         "file-contract/file-contract": layer({

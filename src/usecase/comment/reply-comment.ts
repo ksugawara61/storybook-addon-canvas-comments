@@ -3,9 +3,9 @@ import {
   createCanvasCommentReply,
   readCanvasCommentReplyInput,
 } from "../../domain/comment/comment-schema.ts";
-import { ApiClient } from "../../infra/storage/api-client.ts";
-import { FsAdapter } from "../../infra/storage/fs-adapter.ts";
-import { FsReviewStore } from "../../infra/storage/review-store.ts";
+import { createApiClient } from "../../infra/storage/api-client.ts";
+import { createFsAdapter } from "../../infra/storage/fs-adapter.ts";
+import { createFsReviewStore } from "../../infra/storage/review-store.ts";
 import type { CanvasComment, CanvasCommentReplyAuthor } from "../../domain/shared/types.ts";
 
 export type ReplyToCanvasCommentOptions = {
@@ -25,7 +25,7 @@ const replyThroughApi = async (
   options: ReplyToCanvasCommentOptions,
   input: CanvasCommentReplyInput,
 ): Promise<CanvasComment> => {
-  const client = new ApiClient(apiUrl);
+  const client = createApiClient(apiUrl);
   // The hosted API re-arms the review itself when a reviewer replies.
   const replied = await client.reply(options.commentId, input);
 
@@ -54,7 +54,7 @@ export const replyToCanvasComment = async (
     return replyThroughApi(options.apiUrl, options, input);
   }
 
-  const adapter = new FsAdapter(options.commentsFile);
+  const adapter = createFsAdapter(options.commentsFile);
   const replied = await adapter.addReply(
     options.commentId,
     createCanvasCommentReply(input),
@@ -66,7 +66,7 @@ export const replyToCanvasComment = async (
 
   // A reviewer reply is new feedback, so it re-arms the review like a new comment.
   if (input.author === "reviewer") {
-    await new FsReviewStore(options.commentsFile).write("reviewing");
+    await createFsReviewStore(options.commentsFile).write("reviewing");
   }
 
   if (!options.resolve) {

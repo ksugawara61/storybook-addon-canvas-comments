@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { replyToCanvasComment } from "./reply-comment.ts";
-import { FsReviewStore } from "../../infra/storage/review-store.ts";
+import { createFsReviewStore } from "../../infra/storage/review-store.ts";
 import type { CanvasComment } from "../../domain/shared/types.ts";
 
 // Saved before replies existed, so it has no `replies` field.
@@ -63,7 +63,7 @@ describe("replyToCanvasComment", () => {
         body: "Increased the padding to 16px",
       }),
     ]);
-    expect((await new FsReviewStore(commentsFile).read()).status).toBe(
+    expect((await createFsReviewStore(commentsFile).read()).status).toBe(
       "completed",
     );
   });
@@ -91,7 +91,7 @@ describe("replyToCanvasComment", () => {
       commentsFile,
     });
 
-    expect((await new FsReviewStore(commentsFile).read()).status).toBe(
+    expect((await createFsReviewStore(commentsFile).read()).status).toBe(
       "reviewing",
     );
   });

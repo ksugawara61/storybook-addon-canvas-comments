@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CanvasComment } from "../../domain/shared/types.ts";
-import { FsAdapter } from "./fs-adapter.ts";
-import { FsReviewStore } from "./review-store.ts";
+import { createFsAdapter } from "./fs-adapter.ts";
+import { createFsReviewStore } from "./review-store.ts";
 
 const COMMENT: CanvasComment = {
   createdAt: "2026-06-12T00:00:00.000Z",
@@ -34,7 +34,7 @@ describe("FsReviewStore", () => {
   });
 
   it("returns the default reviewing state when the file is missing", async () => {
-    const store = new FsReviewStore(file);
+    const store = createFsReviewStore(file);
 
     expect(await store.read()).toEqual({
       status: "reviewing",
@@ -44,7 +44,7 @@ describe("FsReviewStore", () => {
 
   it("falls back to the default state when the file is corrupt", async () => {
     await fs.writeFile(file, "{ not json");
-    const store = new FsReviewStore(file);
+    const store = createFsReviewStore(file);
 
     expect(await store.read()).toEqual({
       status: "reviewing",
@@ -53,7 +53,7 @@ describe("FsReviewStore", () => {
   });
 
   it("round-trips the written status with an updatedAt timestamp", async () => {
-    const store = new FsReviewStore(file);
+    const store = createFsReviewStore(file);
 
     const written = await store.write("completed");
     expect(written.status).toBe("completed");
@@ -64,7 +64,7 @@ describe("FsReviewStore", () => {
 
   it("creates the parent directory when it does not exist", async () => {
     const nested = join(dir, "nested", "comments.json");
-    const store = new FsReviewStore(nested);
+    const store = createFsReviewStore(nested);
 
     await store.write("reviewing");
 
@@ -72,8 +72,8 @@ describe("FsReviewStore", () => {
   });
 
   it("keeps the comments and the review state when the other is written", async () => {
-    const adapter = new FsAdapter(file);
-    const store = new FsReviewStore(file);
+    const adapter = createFsAdapter(file);
+    const store = createFsReviewStore(file);
 
     await adapter.create(COMMENT);
     const review = await store.write("completed");

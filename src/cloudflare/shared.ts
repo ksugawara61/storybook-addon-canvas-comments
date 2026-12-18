@@ -1,5 +1,5 @@
-import { R2Adapter } from "../infra/storage/r2-adapter.ts";
-import { R2BoardStore } from "../infra/storage/r2-board-store.ts";
+import { createR2Adapter, type R2Adapter } from "../infra/storage/r2-adapter.ts";
+import { createR2BoardStore, type R2BoardStore } from "../infra/storage/r2-board-store.ts";
 import type { R2BucketLike } from "../infra/storage/r2-object.ts";
 
 export type Env = {
@@ -34,7 +34,7 @@ export const openAdapter = (
   app: string | string[] | undefined,
 ): R2Adapter | undefined =>
   isAppName(app)
-    ? new R2Adapter(env.CANVAS_COMMENTS_BUCKET, `${app}/comments.json`)
+    ? createR2Adapter(env.CANVAS_COMMENTS_BUCKET, `${app}/comments.json`)
     : undefined;
 
 /** The store for `<app>/board.json`, in the same bucket as the comments. Undefined for an invalid app name. */
@@ -43,7 +43,7 @@ export const openBoardStore = (
   app: string | string[] | undefined,
 ): R2BoardStore | undefined =>
   isAppName(app)
-    ? new R2BoardStore(env.CANVAS_COMMENTS_BUCKET, `${app}/board.json`)
+    ? createR2BoardStore(env.CANVAS_COMMENTS_BUCKET, `${app}/board.json`)
     : undefined;
 
 export const INVALID_APP = { error: "Invalid app name" };

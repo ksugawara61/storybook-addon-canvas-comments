@@ -1,5 +1,5 @@
 import { API_PATH } from "../../domain/shared/constants.ts";
-import { ApiClient } from "../../infra/storage/api-client.ts";
+import { createApiClient } from "../../infra/storage/api-client.ts";
 import { readCommentsFile, resolveCommentsFile } from "../../infra/storage/fs-adapter.ts";
 import type {
   CanvasComment,
@@ -229,7 +229,7 @@ export const createCanvasCommentDomMap = async (
 ): Promise<CanvasCommentDomMap> => {
   const normalized = normalizeOptions(options);
   const all = normalized.apiUrl
-    ? await new ApiClient(normalized.apiUrl).list()
+    ? await createApiClient(normalized.apiUrl).list()
     : await loadCanvasCommentsFromDisk(normalized.commentsFile);
   const comments = filterCanvasComments(all, {
     status: normalized.status,

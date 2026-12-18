@@ -6,21 +6,23 @@ import {
 } from "./fs-adapter.ts";
 
 /** Reads and writes the `review` field of comments.json. */
-export class FsReviewStore {
-  readonly #file: string;
+export type FsReviewStore = {
+  read(): Promise<ReviewState>;
+  write(status: ReviewStatus): Promise<ReviewState>;
+};
 
-  constructor(commentsFile?: string) {
-    this.#file = resolveCommentsFile(commentsFile);
-  }
-
-  async read(): Promise<ReviewState> {
-    return (await readCommentsFile(this.#file)).review;
-  }
-
-  async write(status: ReviewStatus): Promise<ReviewState> {
-    const review: ReviewState = { status, updatedAt: new Date().toISOString() };
-    const current = await readCommentsFile(this.#file);
-    await writeCommentsFile(this.#file, { ...current, review });
-    return review;
-  }
-}
+export const createFsReviewStore = (commentsFile?: string): FsReviewStore => {
+  const file = resolveCommentsFile(commentsFile);
+  return {
+    read: async () => (await readCommentsFile(file)).review,
+    write: async (status) => {
+      const review: ReviewState = {
+        status,
+        updatedAt: new Date().toISOString(),
+      };
+      const current = await readCommentsFile(file);
+      await writeCommentsFile(file, { ...current, review });
+      return review;
+    },
+  };
+};

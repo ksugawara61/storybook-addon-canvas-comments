@@ -28,8 +28,11 @@ import {
 } from "./domain/comment/comment-schema.ts";
 import { API_PATH, BASE_API_PATH, REVIEW_API_PATH } from "./domain/shared/constants.ts";
 import { readReviewStatus } from "./domain/comment/review-schema.ts";
-import { FsAdapter } from "./infra/storage/fs-adapter.ts";
-import { FsReviewStore } from "./infra/storage/review-store.ts";
+import { createFsAdapter } from "./infra/storage/fs-adapter.ts";
+import {
+  createFsReviewStore,
+  type FsReviewStore,
+} from "./infra/storage/review-store.ts";
 import type { StorageAdapter } from "./infra/storage/types.ts";
 
 // From source (src/index.ts) the sibling entries are .tsx / .ts files.
@@ -375,8 +378,8 @@ const handleRequest = async (
 };
 
 const canvasCommentsApi = (): Plugin => {
-  const adapter: StorageAdapter = new FsAdapter();
-  const reviewStore = new FsReviewStore();
+  const adapter: StorageAdapter = createFsAdapter();
+  const reviewStore = createFsReviewStore();
   const boardPaths = createBoardPaths();
 
   return {

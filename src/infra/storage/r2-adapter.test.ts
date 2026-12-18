@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CanvasComment } from "../../domain/shared/types.ts";
-import { R2Adapter, type R2BucketLike } from "./r2-adapter.ts";
+import { createR2Adapter, type R2BucketLike } from "./r2-adapter.ts";
 
 const KEY = "curio/comments.json";
 
@@ -62,7 +62,7 @@ const createFakeBucket = (initial?: string) => {
 
 describe("R2Adapter", () => {
   it("lists nothing and reports the default review state for a missing object", async () => {
-    const adapter = new R2Adapter(createFakeBucket(), KEY);
+    const adapter = createR2Adapter(createFakeBucket(), KEY);
 
     expect(await adapter.list()).toEqual([]);
     expect(await adapter.readReviewState()).toEqual({
@@ -73,7 +73,7 @@ describe("R2Adapter", () => {
 
   it("creates comments newest first and saves them as { comments, review } JSON", async () => {
     const bucket = createFakeBucket();
-    const adapter = new R2Adapter(bucket, KEY);
+    const adapter = createR2Adapter(bucket, KEY);
 
     await adapter.create(comment("a"));
     await adapter.create(comment("b"));
@@ -86,7 +86,7 @@ describe("R2Adapter", () => {
   });
 
   it("updates the status and appends replies", async () => {
-    const adapter = new R2Adapter(createFakeBucket(), KEY);
+    const adapter = createR2Adapter(createFakeBucket(), KEY);
     await adapter.create(comment("a"));
 
     expect(await adapter.updateStatus("a", "resolved")).toMatchObject({
@@ -107,7 +107,7 @@ describe("R2Adapter", () => {
 
   it("returns null without writing for an unknown id", async () => {
     const bucket = createFakeBucket();
-    const adapter = new R2Adapter(bucket, KEY);
+    const adapter = createR2Adapter(bucket, KEY);
     await adapter.create(comment("a"));
     const writes = bucket.putCount;
 
@@ -125,7 +125,7 @@ describe("R2Adapter", () => {
   });
 
   it("removes one comment and returns it", async () => {
-    const adapter = new R2Adapter(createFakeBucket(), KEY);
+    const adapter = createR2Adapter(createFakeBucket(), KEY);
     await adapter.create(comment("a"));
     await adapter.create(comment("b"));
 
@@ -135,7 +135,7 @@ describe("R2Adapter", () => {
 
   it("removes only resolved comments and leaves the object untouched when none are resolved", async () => {
     const bucket = createFakeBucket();
-    const adapter = new R2Adapter(bucket, KEY);
+    const adapter = createR2Adapter(bucket, KEY);
     await adapter.create(comment("open"));
 
     const writes = bucket.putCount;
@@ -150,7 +150,7 @@ describe("R2Adapter", () => {
   });
 
   it("stores the review state next to the comments", async () => {
-    const adapter = new R2Adapter(createFakeBucket(), KEY);
+    const adapter = createR2Adapter(createFakeBucket(), KEY);
     await adapter.create(comment("a"));
 
     const written = await adapter.writeReviewState("completed");
@@ -162,7 +162,7 @@ describe("R2Adapter", () => {
 
   it("re-reads and retries when another writer changed the object", async () => {
     const bucket = createFakeBucket();
-    const adapter = new R2Adapter(bucket, KEY);
+    const adapter = createR2Adapter(bucket, KEY);
     await adapter.create(comment("a"));
     bucket.beforePut = () => {
       bucket.write({
@@ -182,7 +182,7 @@ describe("R2Adapter", () => {
 
   it("does not overwrite an object created while the first create was in flight", async () => {
     const bucket = createFakeBucket();
-    const adapter = new R2Adapter(bucket, KEY);
+    const adapter = createR2Adapter(bucket, KEY);
     bucket.beforePut = () => {
       bucket.write({
         comments: [comment("other")],
@@ -197,7 +197,7 @@ describe("R2Adapter", () => {
 
   it("gives up when the object keeps changing", async () => {
     const bucket = createFakeBucket();
-    const adapter = new R2Adapter(
+    const adapter = createR2Adapter(
       { ...bucket, get: bucket.get, put: async () => null },
       KEY,
     );
