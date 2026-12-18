@@ -18,6 +18,10 @@ import { defineConfig } from "oxlint";
 const node = [{ from: "node:**" }];
 const domain = [{ from: "../../domain/*/*.ts" }];
 const sameLayer = [{ from: "./*.ts" }, { from: "../*/*.ts" }];
+const storybook = [{ from: "storybook/**" }, { from: "@storybook/icons" }];
+
+/** The most lines a file may have. A larger file is split into files of the same layer. */
+const MAX_LINES = 350;
 
 const anyExport: FileContractOptions["exports"] = [
   { kind: "function" },
@@ -32,19 +36,111 @@ const anyDeclaration: FileContractOptions["declarations"] = [
   "errorClass",
 ];
 
-const layer = (
-  options: Pick<FileContractOptions, "imports" | "role">,
+const contract = (
+  options: Omit<FileContractOptions, "locale">,
 ): ["error", FileContractOptions] => [
   "error",
   {
     declarations: anyDeclaration,
     exports: anyExport,
     locale: "ja",
+    maxLines: MAX_LINES,
     ...options,
   },
 ];
 
+const layer = (options: Pick<FileContractOptions, "imports" | "role">) =>
+  contract(options);
+
 const tests = ["src/**/*.test.ts", "src/test/**"];
+
+/** Entries that Storybook loads into the manager or the preview. */
+const browserEntryImports: FileContractOptions["imports"] = [
+  { from: "react" },
+  ...storybook,
+  { from: "./domain/*/*.ts" },
+  { from: "./ui/*/*.ts" },
+  { from: "./ui/*/*.tsx" },
+];
+
+/** A CLI command: it only parses its arguments and runs, with `runCli(main)`. */
+const cliCommand = contract({
+  exports: [],
+  imports: [
+    ...node,
+    { from: "./*.ts" },
+    { from: "../domain/*/*.ts" },
+    { from: "../infra/*/*.ts" },
+    { from: "../usecase/*/*.ts" },
+  ],
+  role: "CLI のコマンド",
+  sideEffects: ["runCli"],
+});
+
+/**
+ * ファイル種別ごとの契約。層の契約より後に書いて、同じファイルでは種別の契約を優先させる。
+ */
+const fileKindOverrides = [
+  {
+    files: ["src/domain/*/types.ts"],
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["type"],
+        exports: [{ kind: "type" }],
+        imports: [{ from: "./*.ts", typeOnly: true }],
+        role: "domain の types.ts",
+      }),
+    },
+  },
+  {
+    files: ["src/domain/*/*-schema.ts"],
+    rules: {
+      "file-contract/file-contract": contract({
+        exports: [
+          { kind: "type" },
+          { kind: "function", name: "parse*" },
+          { kind: "function", name: "serialize*" },
+          { kind: "function", name: "create*" },
+          { kind: "function", name: "read*" },
+          { kind: "function", name: "is*" },
+        ],
+        imports: sameLayer,
+        role: "domain の *-schema.ts",
+      }),
+    },
+  },
+  {
+    files: ["src/domain/*/constants.ts"],
+    rules: {
+      "file-contract/file-contract": contract({
+        declarations: ["constant"],
+        exports: [{ kind: "constant" }, { kind: "function", name: "get*" }],
+        imports: [{ from: "../*/constants.ts" }],
+        role: "domain の constants.ts",
+      }),
+    },
+  },
+  {
+    files: ["src/ui/*/use-*.ts"],
+    rules: {
+      "file-contract/file-contract": contract({
+        exports: [
+          { kind: "function", name: "use*" },
+          { kind: "constant", name: "*_MEDIA_QUERY" },
+          { kind: "type" },
+        ],
+        imports: [
+          { from: "react" },
+          ...storybook,
+          { from: "./*.ts" },
+          { from: "./*.tsx" },
+          ...domain,
+        ],
+        role: "ui の use-*.ts（hook）",
+      }),
+    },
+  },
+];
 
 export default defineConfig({
   jsPlugins: ["eslint-plugin-file-contract"],
@@ -124,13 +220,62 @@ export default defineConfig({
         "file-contract/file-contract": layer({
           imports: [
             { from: "react" },
-            { from: "storybook/*" },
+            ...storybook,
             { from: "dom-accessibility-api" },
             { from: "./*.ts" },
             { from: "./*.tsx" },
             ...domain,
           ],
           role: "ui",
+        }),
+      },
+    },
+    {
+      files: ["src/index.ts"],
+      rules: {
+        "file-contract/file-contract": contract({
+          imports: [
+            ...node,
+            { from: "vite" },
+            { from: "./domain/*/*.ts" },
+            { from: "./infra/*/*.ts" },
+          ],
+          role: "preset の入口（index.ts）",
+        }),
+      },
+    },
+    {
+      files: ["src/manager.tsx", "src/board-manager.tsx"],
+      rules: {
+        "file-contract/file-contract": contract({
+          imports: browserEntryImports,
+          role: "manager の入口",
+          sideEffects: ["addons.register"],
+        }),
+      },
+    },
+    {
+      files: ["src/preview.ts"],
+      rules: {
+        "file-contract/file-contract": contract({
+          imports: browserEntryImports,
+          role: "preview の入口",
+        }),
+      },
+    },
+    {
+      files: ["src/cli/*.ts"],
+      rules: { "file-contract/file-contract": cliCommand },
+    },
+    {
+      files: ["src/cli/options.ts", "src/cli/board-source.ts"],
+      rules: {
+        "file-contract/file-contract": contract({
+          imports: [
+            { from: "../domain/*/*.ts" },
+            { from: "../infra/*/*.ts" },
+          ],
+          role: "CLI の共通処理",
         }),
       },
     },
@@ -158,5 +303,6 @@ export default defineConfig({
         }),
       },
     },
+    ...fileKindOverrides,
   ],
 });
