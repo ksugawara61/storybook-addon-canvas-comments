@@ -28,60 +28,54 @@ export type R2JsonCodec<T> = {
  * One JSON object in R2. Every write is conditional on the etag it read, so a
  * concurrent writer makes it re-read and retry instead of losing data.
  */
-export class R2JsonObject<T> {
-  readonly #bucket: R2BucketLike;
-  readonly #codec: R2JsonCodec<T>;
-  readonly #key: string;
+export type R2JsonObject<T> = {
+  read(): Promise<T>;
+  mutate<R>(change: (value: T) => R2Change<T, R>): Promise<R>;
+};
 
-  constructor(bucket: R2BucketLike, key: string, codec: R2JsonCodec<T>) {
-    this.#bucket = bucket;
-    this.#codec = codec;
-    this.#key = key;
-  }
-
-  async read(): Promise<T> {
-    return (await this.#load()).value;
-  }
-
-  async mutate<R>(change: (value: T) => R2Change<T, R>): Promise<R> {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      const { etag, value } = await this.#load();
-      const { next, result } = change(value);
-
-      if (!next) {
-        return result;
-      }
-
-      const stored = await this.#bucket.put(
-        this.#key,
-        this.#codec.serialize(next),
-        {
-          httpMetadata: { contentType: "application/json" },
-          // A missing object may only be created if nobody created it meanwhile.
-          onlyIf: etag ? { etagMatches: etag } : { etagDoesNotMatch: "*" },
-        },
-      );
-
-      if (stored) {
-        return result;
-      }
-    }
-
-    throw new Error(
-      `Could not save ${this.#key}: it kept changing during ${MAX_ATTEMPTS} attempts.`,
-    );
-  }
-
-  async #load(): Promise<{ etag: string | null; value: T }> {
-    const object = await this.#bucket.get(this.#key);
+export const createR2JsonObject = <T>(
+  bucket: R2BucketLike,
+  key: string,
+  codec: R2JsonCodec<T>,
+): R2JsonObject<T> => {
+  const load = async (): Promise<{ etag: string | null; value: T }> => {
+    const object = await bucket.get(key);
 
     if (!object) {
-      return { etag: null, value: this.#codec.empty() };
+      return { etag: null, value: codec.empty() };
     }
 
     return {
       etag: object.etag,
-      value: this.#codec.parse(JSON.parse(await object.text())),
+      value: codec.parse(JSON.parse(await object.text())),
     };
-  }
-}
+  };
+
+  return {
+    read: async () => (await load()).value,
+    mutate: async <R>(change: (value: T) => R2Change<T, R>): Promise<R> => {
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+        const { etag, value } = await load();
+        const { next, result } = change(value);
+
+        if (!next) {
+          return result;
+        }
+
+        const stored = await bucket.put(key, codec.serialize(next), {
+          httpMetadata: { contentType: "application/json" },
+          // A missing object may only be created if nobody created it meanwhile.
+          onlyIf: etag ? { etagMatches: etag } : { etagDoesNotMatch: "*" },
+        });
+
+        if (stored) {
+          return result;
+        }
+      }
+
+      throw new Error(
+        `Could not save ${key}: it kept changing during ${MAX_ATTEMPTS} attempts.`,
+      );
+    },
+  };
+};

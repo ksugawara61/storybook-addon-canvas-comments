@@ -2,9 +2,9 @@ import {
   type CanvasCommentDomMapStatus,
   createCanvasCommentDomMap,
 } from "../usecase/comment/dom-map.ts";
-import { ApiClient } from "../infra/storage/api-client.ts";
+import { createApiClient } from "../infra/storage/api-client.ts";
 import { resolveCommentsFile } from "../infra/storage/fs-adapter.ts";
-import { FsReviewStore } from "../infra/storage/review-store.ts";
+import { createFsReviewStore } from "../infra/storage/review-store.ts";
 import type { ReviewState, ReviewStatus } from "../domain/shared/types.ts";
 
 const HELP = `Usage:
@@ -183,7 +183,7 @@ const createReviewSource = (
   options: WaitOptions,
 ): { location: string; store: ReviewSource } => {
   if (options.apiUrl) {
-    const client = new ApiClient(options.apiUrl);
+    const client = createApiClient(options.apiUrl);
     return {
       location: options.apiUrl,
       store: {
@@ -194,7 +194,7 @@ const createReviewSource = (
   }
 
   const commentsFile = resolveCommentsFile(options.commentsFile);
-  return { location: commentsFile, store: new FsReviewStore(commentsFile) };
+  return { location: commentsFile, store: createFsReviewStore(commentsFile) };
 };
 
 const waitForCompletion = async (options: WaitOptions) => {

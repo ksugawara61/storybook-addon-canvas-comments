@@ -4,9 +4,8 @@ import {
   type AccessEnv,
   accessHeadersFromEnv,
 } from "../storage/api-client.ts";
-import type { ReviewState, ReviewStatus } from "../../domain/shared/types.ts";
 import type { InstructionItem } from "../../domain/board/board-items.ts";
-import { type BoardFile, parseBoardFile } from "../../domain/board/board-schema.ts";
+import { parseBoardFile } from "../../domain/board/board-schema.ts";
 import type { BoardSource } from "../../domain/board/board-source.ts";
 
 /**
@@ -26,50 +25,29 @@ export const toBoardApiUrl = (apiUrl: string): string => {
   );
 };
 
-/** Reads and writes the board through a hosted canvas-comments API over HTTP. */
-export class BoardApiClient implements BoardSource {
-  readonly location: string;
-  readonly #headers: Record<string, string>;
+/**
+ * Reads and writes the board through a hosted canvas-comments API over HTTP.
+ * @param apiUrl e.g. `https://example.pages.dev/api/canvas-comments/curio/comments`
+ * @param env Source of the Cloudflare Access service token. Defaults to `process.env`.
+ */
+export const createBoardApiClient = (
+  apiUrl: string,
+  env: AccessEnv = process.env,
+): BoardSource => {
+  const location = toBoardApiUrl(apiUrl);
+  const headers = { ...API_HEADERS, ...accessHeadersFromEnv(env) };
 
-  /**
-   * @param apiUrl e.g. `https://example.pages.dev/api/canvas-comments/curio/comments`
-   * @param env Source of the Cloudflare Access service token. Defaults to `process.env`.
-   */
-  constructor(apiUrl: string, env: AccessEnv = process.env) {
-    this.location = toBoardApiUrl(apiUrl);
-    this.#headers = { ...API_HEADERS, ...accessHeadersFromEnv(env) };
-  }
-
-  async readFile(): Promise<BoardFile> {
-    return parseBoardFile(await this.#request(this.location));
-  }
-
-  async readReview(): Promise<ReviewState> {
-    return parseReviewState(await this.#request(`${this.location}/review`));
-  }
-
-  async writeReview(status: ReviewStatus): Promise<ReviewState> {
-    return parseReviewState(
-      await this.#request(`${this.location}/review`, "POST", { status }),
-    );
-  }
-
-  async resolve(ids?: ReadonlySet<string>): Promise<InstructionItem[]> {
-    const { resolved } = (await this.#request(
-      `${this.location}/resolve`,
-      "POST",
-      ids ? { ids: [...ids] } : { all: true },
-    )) as { resolved: InstructionItem[] };
-    return resolved;
-  }
-
-  async #request(url: string, method = "GET", body?: unknown): Promise<unknown> {
+  const request = async (
+    url: string,
+    method = "GET",
+    body?: unknown,
+  ): Promise<unknown> => {
     const response = await fetch(url, {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       headers:
         body === undefined
-          ? this.#headers
-          : { ...this.#headers, "content-type": "application/json" },
+          ? headers
+          : { ...headers, "content-type": "application/json" },
       method,
     });
     const contentType = response.headers.get("content-type") ?? "";
@@ -89,5 +67,24 @@ export class BoardApiClient implements BoardSource {
     }
 
     return response.json();
-  }
-}
+  };
+
+  return {
+    location,
+    readFile: async () => parseBoardFile(await request(location)),
+    readReview: async () =>
+      parseReviewState(await request(`${location}/review`)),
+    writeReview: async (status) =>
+      parseReviewState(
+        await request(`${location}/review`, "POST", { status }),
+      ),
+    resolve: async (ids) => {
+      const { resolved } = (await request(
+        `${location}/resolve`,
+        "POST",
+        ids ? { ids: [...ids] } : { all: true },
+      )) as { resolved: InstructionItem[] };
+      return resolved;
+    },
+  };
+};

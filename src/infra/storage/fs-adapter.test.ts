@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CanvasComment } from "../../domain/shared/types.ts";
-import { FsAdapter } from "./fs-adapter.ts";
+import { createFsAdapter } from "./fs-adapter.ts";
 
 const comment = (id: string, status: CanvasComment["status"]) =>
   ({
@@ -34,7 +34,7 @@ const createAdapter = async (comments: CanvasComment[]) => {
   const dir = await fs.mkdtemp(join(tmpdir(), "canvas-comments-"));
   const file = join(dir, "comments.json");
   await fs.writeFile(file, JSON.stringify({ comments, review: REVIEW }));
-  return { adapter: new FsAdapter(file), file };
+  return { adapter: createFsAdapter(file), file };
 };
 
 const readFile = async (file: string) =>
@@ -65,7 +65,7 @@ describe("FsAdapter file format", () => {
     const file = join(dir, "comments.json");
     const open = comment("open-1", "open");
     await fs.writeFile(file, JSON.stringify([open]));
-    const adapter = new FsAdapter(file);
+    const adapter = createFsAdapter(file);
 
     expect(await adapter.list()).toEqual([open]);
 

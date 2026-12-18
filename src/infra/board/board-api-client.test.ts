@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BoardApiClient, toBoardApiUrl } from "./board-api-client.ts";
+import { createBoardApiClient, toBoardApiUrl } from "./board-api-client.ts";
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -58,7 +58,7 @@ describe("BoardApiClient", () => {
     const calls = stubFetch(() =>
       jsonResponse({ status: "completed", updatedAt: "2026-11-16T00:00:00.000Z" }),
     );
-    const client = new BoardApiClient(API_URL, {});
+    const client = createBoardApiClient(API_URL, {});
 
     expect(await client.readReview()).toMatchObject({ status: "completed" });
     await client.writeReview("reviewing");
@@ -76,7 +76,7 @@ describe("BoardApiClient", () => {
 
   it("resolves the given ids, or every instruction, on the server", async () => {
     const calls = stubFetch(() => jsonResponse({ resolved: [] }));
-    const client = new BoardApiClient(API_URL, {});
+    const client = createBoardApiClient(API_URL, {});
 
     await client.resolve(new Set(["a", "b"]));
     await client.resolve();
@@ -90,7 +90,7 @@ describe("BoardApiClient", () => {
   it("sends the Cloudflare Access service token", async () => {
     const calls = stubFetch(() => jsonResponse({ boards: [], version: 1 }));
 
-    await new BoardApiClient(API_URL, {
+    await createBoardApiClient(API_URL, {
       CF_ACCESS_CLIENT_ID: "id",
       CF_ACCESS_CLIENT_SECRET: "secret",
     }).readFile();
@@ -106,7 +106,7 @@ describe("BoardApiClient", () => {
       () => new Response("<html></html>", { headers: { "content-type": "text/html" } }),
     );
 
-    await expect(new BoardApiClient(API_URL, {}).readReview()).rejects.toThrow(
+    await expect(createBoardApiClient(API_URL, {}).readReview()).rejects.toThrow(
       /did not return JSON/,
     );
   });
@@ -114,7 +114,7 @@ describe("BoardApiClient", () => {
   it("fails with the status and body of an error response", async () => {
     stubFetch(() => jsonResponse({ error: "Invalid app name" }, 400));
 
-    await expect(new BoardApiClient(API_URL, {}).readFile()).rejects.toThrow(
+    await expect(createBoardApiClient(API_URL, {}).readFile()).rejects.toThrow(
       /GET .* failed: 400/,
     );
   });

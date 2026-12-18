@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BoardFile } from "../../domain/board/board-schema.ts";
-import { R2BoardStore } from "./r2-board-store.ts";
+import { createR2BoardStore } from "./r2-board-store.ts";
 import type { R2BucketLike } from "./r2-object.ts";
 
 const KEY = "curio/board.json";
@@ -84,7 +84,7 @@ const createFakeBucket = () => {
 
 describe("R2BoardStore", () => {
   it("reads an empty board file and a review that has not completed for a missing object", async () => {
-    const store = new R2BoardStore(createFakeBucket(), KEY);
+    const store = createR2BoardStore(createFakeBucket(), KEY);
 
     expect(await store.readFile()).toEqual({ boards: [], version: 1 });
     expect(await store.readReview()).toEqual({
@@ -95,7 +95,7 @@ describe("R2BoardStore", () => {
 
   it("stores the boards and the review in one object, in the dev server's board.json format", async () => {
     const bucket = createFakeBucket();
-    const store = new R2BoardStore(bucket, KEY);
+    const store = createR2BoardStore(bucket, KEY);
 
     await store.writeReview("completed");
     await store.writeFile(boardFile(["a"]));
@@ -109,7 +109,7 @@ describe("R2BoardStore", () => {
   });
 
   it("keeps the boards when the review changes", async () => {
-    const store = new R2BoardStore(createFakeBucket(), KEY);
+    const store = createR2BoardStore(createFakeBucket(), KEY);
 
     await store.writeFile(boardFile(["a"]));
     await store.writeReview("reviewing");
@@ -118,7 +118,7 @@ describe("R2BoardStore", () => {
   });
 
   it("resolves only the given ids and keeps the frames", async () => {
-    const store = new R2BoardStore(createFakeBucket(), KEY);
+    const store = createR2BoardStore(createFakeBucket(), KEY);
     await store.writeFile(boardFile(["a", "b"]));
 
     const resolved = await store.resolve(new Set(["a", "missing"]));
@@ -132,7 +132,7 @@ describe("R2BoardStore", () => {
   });
 
   it("resolves every instruction without ids", async () => {
-    const store = new R2BoardStore(createFakeBucket(), KEY);
+    const store = createR2BoardStore(createFakeBucket(), KEY);
     await store.writeFile(boardFile(["a", "b"]));
 
     expect(await store.resolve()).toHaveLength(2);
@@ -141,7 +141,7 @@ describe("R2BoardStore", () => {
 
   it("does not write when nothing matches", async () => {
     const bucket = createFakeBucket();
-    const store = new R2BoardStore(bucket, KEY);
+    const store = createR2BoardStore(bucket, KEY);
     await store.writeFile(boardFile(["a"]));
     const puts = bucket.putCount;
 
@@ -151,7 +151,7 @@ describe("R2BoardStore", () => {
 
   it("re-reads and keeps an edit the board page saved while it resolved", async () => {
     const bucket = createFakeBucket();
-    const store = new R2BoardStore(bucket, KEY);
+    const store = createR2BoardStore(bucket, KEY);
     await store.writeFile(boardFile(["a"]));
     bucket.beforePut = () => {
       bucket.write({ ...boardFile(["a", "c"]), review: { status: "completed" } });

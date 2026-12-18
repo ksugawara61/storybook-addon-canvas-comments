@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiClient } from "./api-client.ts";
+import { createApiClient } from "./api-client.ts";
 
 describe("ApiClient.writeReview", () => {
   const calls: { body: unknown; method: string; url: string }[] = [];
@@ -24,7 +24,7 @@ describe("ApiClient.writeReview", () => {
       }),
     );
 
-    await new ApiClient(
+    await createApiClient(
       "https://example.test/api/canvas-comments/curio/comments/",
     ).writeReview("reviewing");
 
@@ -58,7 +58,7 @@ describe("ApiClient Cloudflare Access service token", () => {
 
   it("sends the token headers on reads and writes when both variables are set", async () => {
     stubFetch();
-    const client = new ApiClient(API_URL, {
+    const client = createApiClient(API_URL, {
       CF_ACCESS_CLIENT_ID: "client-id",
       CF_ACCESS_CLIENT_SECRET: "client-secret",
     });
@@ -80,7 +80,7 @@ describe("ApiClient Cloudflare Access service token", () => {
   it("sends no token headers when neither variable is set", async () => {
     stubFetch();
 
-    await new ApiClient(API_URL, {}).list();
+    await createApiClient(API_URL, {}).list();
 
     expect(sentHeaders[0]?.has("CF-Access-Client-Id")).toBe(false);
     expect(sentHeaders[0]?.has("CF-Access-Client-Secret")).toBe(false);
@@ -90,7 +90,7 @@ describe("ApiClient Cloudflare Access service token", () => {
     { CF_ACCESS_CLIENT_ID: "client-id" },
     { CF_ACCESS_CLIENT_SECRET: "client-secret" },
   ])("rejects a half-set token (%o)", (env) => {
-    expect(() => new ApiClient(API_URL, env)).toThrow(
+    expect(() => createApiClient(API_URL, env)).toThrow(
       "Set both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, or neither.",
     );
   });

@@ -43,20 +43,10 @@ const layer = (
 ];
 
 /**
- * class と let を使っていて、まだ file-contract を当てられないファイル。
- * factory 関数と const に書き換えたものから外していく。
+ * Error を継承する class があり、まだ file-contract を当てられないファイル。
+ * プラグインに errorClass が入った版に上げたら外す。
  */
-const pendingClassOrLet = [
-  "src/infra/board/board-api-client.ts",
-  "src/infra/storage/api-client.ts",
-  "src/infra/storage/fs-adapter.ts",
-  "src/infra/storage/r2-adapter.ts",
-  "src/infra/storage/r2-board-store.ts",
-  "src/infra/storage/r2-object.ts",
-  "src/infra/storage/review-store.ts",
-  "src/ui/board/store.ts",
-  "src/usecase/board/board-watch.ts",
-];
+const pendingClassOrLet = ["src/usecase/board/board-watch.ts"];
 
 const tests = ["src/**/*.test.ts", "src/test/**"];
 
